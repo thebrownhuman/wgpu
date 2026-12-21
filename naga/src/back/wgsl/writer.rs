@@ -123,21 +123,38 @@ impl<W: Write> Writer<W> {
     /// Even though the module may use the type, the WGSL backend should avoid
     /// emitting a definition for it, since it is [predeclared] in WGSL.
     ///
+    /// The same goes for the ray tracing types like `RayDesc` and
+    /// `RayIntersection`.
+    ///
     /// This also covers types like [`NagaExternalTextureParams`], which other
     /// backends use to lower WGSL constructs like external textures to their
     /// implementations. WGSL can express these directly, so the types need not
     /// be emitted.
     ///
+    /// In short, this returns true for every type in [`SpecialTypes`].
+    ///
     /// [predeclared]: https://www.w3.org/TR/WGSL/#predeclared
     /// [`NagaExternalTextureParams`]: crate::ir::SpecialTypes::external_texture_params
+    /// [`SpecialTypes`]: crate::ir::SpecialTypes
     fn is_builtin_wgsl_struct(&self, module: &Module, ty: Handle<crate::Type>) -> bool {
-        module
-            .special_types
-            .predeclared_types
-            .values()
-            .any(|t| *t == ty)
-            || Some(ty) == module.special_types.external_texture_params
-            || Some(ty) == module.special_types.external_texture_transfer_function
+        let crate::SpecialTypes {
+            ray_desc,
+            ray_intersection,
+            ray_vertex_return,
+            external_texture_params,
+            external_texture_transfer_function,
+            ref predeclared_types,
+        } = module.special_types;
+
+        [
+            ray_desc,
+            ray_intersection,
+            ray_vertex_return,
+            external_texture_params,
+            external_texture_transfer_function,
+        ]
+        .contains(&Some(ty))
+            || predeclared_types.values().any(|t| *t == ty)
     }
 
     pub fn write(&mut self, module: &Module, info: &valid::ModuleInfo) -> BackendResult {

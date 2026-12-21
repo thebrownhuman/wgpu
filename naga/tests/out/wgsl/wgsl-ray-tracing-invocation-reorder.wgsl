@@ -15,29 +15,6 @@ struct Hit {
     front_face: u32,
 }
 
-struct RayDesc {
-    flags: u32,
-    cull_mask: u32,
-    tmin: f32,
-    tmax: f32,
-    origin: vec3<f32>,
-    dir: vec3<f32>,
-}
-
-struct RayIntersection {
-    kind: u32,
-    t: f32,
-    instance_custom_data: u32,
-    instance_index: u32,
-    sbt_record_offset: u32,
-    geometry_index: u32,
-    primitive_index: u32,
-    barycentrics: vec2<f32>,
-    front_face: bool,
-    object_to_world: mat4x3<f32>,
-    world_to_object: mat4x3<f32>,
-}
-
 var<ray_payload> payload: Payload;
 var<incoming_ray_payload> incoming_payload: Payload;
 @group(0) @binding(0)
