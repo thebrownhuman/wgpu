@@ -1604,6 +1604,56 @@ fn int64_capability_and_enable() {
     }
 }
 
+/// Until https://github.com/gfx-rs/wgpu/issues/5276 is fixed, the integer bit
+/// manipulation builtins only take 32-bit arguments.
+#[test]
+fn int64_bit_manipulation_builtins() {
+    for call in [
+        "countLeadingZeros(x)",
+        "countTrailingZeros(x)",
+        "countOneBits(x)",
+        "reverseBits(x)",
+        "firstLeadingBit(x)",
+        "firstTrailingBit(x)",
+        "extractBits(x, 1u, 2u)",
+        "insertBits(x, x, 1u, 2u)",
+    ] {
+        for ty in ["i64", "u64", "vec2<u64>"] {
+            let source = format!(
+                "enable wgpu_int64;
+                var<private> x: {ty};
+                fn foo() {{
+                    _ = {call};
+                }}"
+            );
+            let result = validation_error(&source, Capabilities::SHADER_INT64);
+            assert!(
+                matches!(
+                    result,
+                    Err(naga::valid::ValidationError::Function {
+                        source: naga::valid::FunctionError::Expression {
+                            source: naga::valid::ExpressionError::UnsupportedWidth(_, _, 8),
+                            ..
+                        },
+                        ..
+                    })
+                ),
+                "{source}\n{result:?}"
+            );
+        }
+
+        no_validation_error(
+            &format!(
+                "var<private> x: vec2<u32>;
+                fn foo() {{
+                    _ = {call};
+                }}"
+            ),
+            Capabilities::empty(),
+        );
+    }
+}
+
 #[test]
 fn per_vertex_capability() {
     check_validation! {

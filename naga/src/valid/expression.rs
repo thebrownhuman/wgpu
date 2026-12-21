@@ -1315,6 +1315,28 @@ impl super::Validator {
                     return Err(ExpressionError::WrongArgumentCount(fun));
                 }
 
+                // Remove once https://github.com/gfx-rs/wgpu/issues/5276 is fixed.
+                use crate::MathFunction as Mf;
+                if matches!(
+                    fun,
+                    Mf::CountLeadingZeros
+                        | Mf::CountTrailingZeros
+                        | Mf::CountOneBits
+                        | Mf::ReverseBits
+                        | Mf::FirstLeadingBit
+                        | Mf::FirstTrailingBit
+                        | Mf::ExtractBits
+                        | Mf::InsertBits
+                ) {
+                    if let Some(scalar) = actual_types[0].scalar().filter(|s| s.width != 4) {
+                        return Err(ExpressionError::UnsupportedWidth(
+                            fun,
+                            scalar.kind,
+                            scalar.width,
+                        ));
+                    }
+                }
+
                 ShaderStages::all()
             }
             E::As { expr, target } => {
