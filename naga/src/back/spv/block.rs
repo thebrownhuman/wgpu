@@ -2801,7 +2801,7 @@ impl BlockContext<'_> {
         Ok(expr_pointer)
     }
 
-    fn is_nonuniform_binding_array_access(
+    pub(super) fn is_nonuniform_binding_array_access(
         &mut self,
         base: Handle<crate::Expression>,
         index: Handle<crate::Expression>,

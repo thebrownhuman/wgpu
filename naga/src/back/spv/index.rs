@@ -94,6 +94,9 @@ impl BlockContext<'_> {
         // The index into the binding array, if any.
         let binding_array_index_id: Option<Word>;
 
+        // Whether that index is non-uniform.
+        let mut is_non_uniform_binding_array = false;
+
         // The handle to the Naga IR global we're referring to.
         let global_handle: Handle<crate::GlobalVariable>;
 
@@ -139,6 +142,8 @@ impl BlockContext<'_> {
                         crate::Expression::GlobalVariable(handle) => {
                             let index_id = self.cached[index_outer];
                             binding_array_index_id = Some(index_id);
+                            is_non_uniform_binding_array =
+                                self.is_nonuniform_binding_array_access(base_outer, index_outer);
                             global_handle = handle;
                             opt_last_member_index = Some(index);
                         }
@@ -238,6 +243,10 @@ impl BlockContext<'_> {
                     gvar_id,
                     &[index_id],
                 ));
+                if is_non_uniform_binding_array {
+                    self.writer
+                        .decorate_non_uniform_binding_array_access(structure_id)?;
+                }
                 structure_id
             }
             None => gvar_id,
