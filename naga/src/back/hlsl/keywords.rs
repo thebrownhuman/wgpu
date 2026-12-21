@@ -937,4 +937,20 @@ pub const RESERVED_PREFIXES: &[&str] = &[
     super::help::IMAGE_STORAGE_LOAD_SCALAR_WRAPPER,
     super::writer::RAY_QUERY_TRACKER_VARIABLE_PREFIX,
     super::writer::INTERNAL_PREFIX,
+    // Names from `write_wrapped_image_query_function_name`
+    "NagaDimensions",
+    "NagaMipDimensions",
+    "NagaNumLevels",
+    "NagaNumLayers",
+    "NagaNumSamples",
+    "NagaMS",
+    "NagaDepth",
+    "NagaRW",
+    "NagaExternalDimensions",
+    "NagaExternalMipDimensions",
+    "NagaExternalNumLevels",
+    "NagaExternalNumLayers",
+    "NagaExternalNumSamples",
+    // Names from `write_wrapped_array_length_function_name`
+    "NagaBufferLength",
 ];
