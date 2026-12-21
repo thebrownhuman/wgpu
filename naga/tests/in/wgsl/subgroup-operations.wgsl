@@ -33,7 +33,7 @@ fn main(
     _ = subgroupShuffleUp(subgroup_invocation_id, 1u);
     _ = subgroupShuffleXor(subgroup_invocation_id, sizes.subgroup_size - 1u);
 
-    _ = quadBroadcast(subgroup_invocation_id, 4u);
+    _ = quadBroadcast(subgroup_invocation_id, 3u);
     _ = quadSwapX(subgroup_invocation_id);
     _ = quadSwapY(subgroup_invocation_id);
     _ = quadSwapDiagonal(subgroup_invocation_id);

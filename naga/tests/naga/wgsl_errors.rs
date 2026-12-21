@@ -5431,6 +5431,93 @@ fn subgroup_invalid_broadcast() {
 }
 
 #[test]
+fn subgroup_const_index_out_of_range() {
+    check(
+        "@compute @workgroup_size(1)
+        fn main() {
+            _ = subgroupShuffle(1u, 128u);
+        }",
+        r#"error: invocation index `128u` is out of range, must be less than 128
+  ┌─ wgsl:3:37
+  │
+3 │             _ = subgroupShuffle(1u, 128u);
+  │                                     ^^^^ index out of range
+
+"#,
+    );
+    check(
+        "@compute @workgroup_size(1)
+        fn main() {
+            _ = subgroupBroadcast(1u, 127u + 1u);
+        }",
+        r#"error: invocation index `127u + 1u` is out of range, must be less than 128
+  ┌─ wgsl:3:39
+  │
+3 │             _ = subgroupBroadcast(1u, 127u + 1u);
+  │                                       ^^^^^^^^^ index out of range
+
+"#,
+    );
+    check(
+        "const i = 4u;
+        @compute @workgroup_size(1)
+        fn main() {
+            _ = quadBroadcast(1u, i);
+        }",
+        r#"error: invocation index `i` is out of range, must be less than 4
+  ┌─ wgsl:4:35
+  │
+4 │             _ = quadBroadcast(1u, i);
+  │                                   ^ index out of range
+
+"#,
+    );
+
+    for function in [
+        "subgroupShuffleDown",
+        "subgroupShuffleUp",
+        "subgroupShuffleXor",
+    ] {
+        let source = format!(
+            "@compute @workgroup_size(1)
+            fn main() {{
+                _ = {function}(1u, 128u);
+            }}"
+        );
+        let err = naga::front::wgsl::parse_str(&source).unwrap_err();
+        assert_eq!(
+            err.message(),
+            "invocation index `128u` is out of range, must be less than 128",
+            "{function}"
+        );
+    }
+}
+
+#[test]
+fn subgroup_index_in_range() {
+    check_validation! {
+        "@compute @workgroup_size(1)
+        fn main() {
+            _ = subgroupBroadcast(1u, 127u);
+            _ = subgroupShuffle(1u, 127u);
+            _ = subgroupShuffleDown(1u, 127u);
+            _ = subgroupShuffleUp(1u, 127u);
+            _ = subgroupShuffleXor(1u, 127u);
+            _ = quadBroadcast(1u, 3u);
+        }",
+        // Indices that are not const-expressions are not checked here.
+        "override o: u32 = 200;
+        @compute @workgroup_size(1)
+        fn main(@builtin(subgroup_invocation_id) id: u32) {
+            _ = subgroupShuffle(1u, o);
+            _ = subgroupShuffle(1u, id + 200u);
+        }":
+        Ok(_),
+        naga::valid::Capabilities::SUBGROUP
+    }
+}
+
+#[test]
 fn invalid_clip_distances() {
     // Missing capability or enable directive
     check_extension_validation! {

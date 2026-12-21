@@ -4885,7 +4885,23 @@ impl<'source, 'temp> Lowerer<'source, 'temp> {
         let mode = if let Sg::BroadcastFirst = mode {
             ir::GatherMode::BroadcastFirst
         } else {
-            let index = self.expression(args.next()?, ctx)?;
+            let index_expr = args.next()?;
+            let index_span = ctx.ast_expressions.get_span(index_expr);
+            let index = self.expression(index_expr, ctx)?;
+            let limit = match mode {
+                Sg::QuadBroadcast => 4,
+                _ => 128,
+            };
+            match ctx.get_const_val::<u32>(index) {
+                Ok(value) if value < limit => {}
+                Ok(_) | Err(proc::ConstValueError::Negative) => {
+                    return Err(Box::new(Error::SubgroupIndexOutOfRange {
+                        span: index_span,
+                        limit,
+                    }));
+                }
+                Err(proc::ConstValueError::NonConst | proc::ConstValueError::InvalidType) => {}
+            }
             match mode {
                 Sg::BroadcastFirst => unreachable!(),
                 Sg::Broadcast => ir::GatherMode::Broadcast(index),

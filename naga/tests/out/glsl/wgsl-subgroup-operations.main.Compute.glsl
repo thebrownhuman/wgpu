@@ -39,7 +39,7 @@ void main() {
     uint _e36 = subgroupShuffleDown(subgroup_invocation_id, 1u);
     uint _e38 = subgroupShuffleUp(subgroup_invocation_id, 1u);
     uint _e42 = subgroupShuffleXor(subgroup_invocation_id, (sizes.subgroup_size - 1u));
-    uint _e44 = subgroupQuadBroadcast(subgroup_invocation_id, 4u);
+    uint _e44 = subgroupQuadBroadcast(subgroup_invocation_id, 3u);
     uint _e45 = subgroupQuadSwapHorizontal(subgroup_invocation_id);
     uint _e46 = subgroupQuadSwapVertical(subgroup_invocation_id);
     uint _e47 = subgroupQuadSwapDiagonal(subgroup_invocation_id);

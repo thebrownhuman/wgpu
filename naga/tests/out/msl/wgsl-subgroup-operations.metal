@@ -39,7 +39,7 @@ struct main_Input {
     uint _e36 = metal::simd_shuffle_down(subgroup_invocation_id, 1u);
     uint _e38 = metal::simd_shuffle_up(subgroup_invocation_id, 1u);
     uint _e42 = metal::simd_shuffle_xor(subgroup_invocation_id, sizes.subgroup_size - 1u);
-    uint _e44 = metal::quad_broadcast(subgroup_invocation_id, 4u);
+    uint _e44 = metal::quad_broadcast(subgroup_invocation_id, 3u);
     uint _e45 = metal::quad_shuffle_xor(subgroup_invocation_id, 1u);
     uint _e46 = metal::quad_shuffle_xor(subgroup_invocation_id, 2u);
     uint _e47 = metal::quad_shuffle_xor(subgroup_invocation_id, 3u);

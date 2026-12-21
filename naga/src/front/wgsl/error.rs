@@ -355,6 +355,11 @@ pub(crate) enum Error<'a> {
     /// A break if appeared outside of a continuing block
     InvalidBreakIf(Span),
     InvalidGatherComponent(Span),
+    /// A constant subgroup or quad invocation index is not less than `limit`.
+    SubgroupIndexOutOfRange {
+        span: Span,
+        limit: u32,
+    },
     InvalidConstructorComponentType(Span, i32),
     ArrayConstructorTooManyElements(Span),
     InvalidIdentifierUnderscore(Span),
@@ -1010,6 +1015,7 @@ impl<'a> Error<'a> {
                 | Error::ConstantEvaluatorError(_, span)
                 | Error::EnableExtensionNotSupported { span, .. }
                 | Error::InvalidUnaryOperandType { span, .. }
+                | Error::SubgroupIndexOutOfRange { span, .. }
                 | Error::MissingTemplateArg { span, .. } => {
                 let (message, label) = match self {
                     Error::BadMatrixScalarKind(_, scalar) => (
@@ -1061,6 +1067,13 @@ impl<'a> Error<'a> {
                             kind.to_ident()
                         ),
                         "unsupported enable-extension"
+                    ),
+                    Error::SubgroupIndexOutOfRange { limit, .. } => (
+                        format!(
+                            "invocation index `{}` is out of range, must be less than {limit}",
+                            &source[*span]
+                        ),
+                        "index out of range"
                     ),
                     Error::MissingTemplateArg { description, .. } => (
                         format!(
